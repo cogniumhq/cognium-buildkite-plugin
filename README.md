@@ -1,6 +1,6 @@
-# Cognium SAST Buildkite Plugin
+# cognium-dev Buildkite plugin
 
-Run Cognium static application security testing scans in Buildkite.
+Buildkite plugin for [cognium-dev](https://github.com/cogniumhq/cognium-dev), the open-source checking engine behind [Cognium Autonomous Loop](https://cognium.net). It runs `cognium-dev scan` (deterministic static analysis with taint tracking, SARIF output) in your pipeline.
 
 ## Example
 

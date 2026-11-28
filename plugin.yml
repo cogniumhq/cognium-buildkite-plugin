@@ -1,5 +1,5 @@
 name: Cognium SAST
-description: Run Cognium static application security testing scans in Buildkite
+description: Buildkite plugin for the cognium-dev checking engine: runs cognium-dev scan (static analysis, SARIF output)
 author: https://github.com/cogniumhq
 
 requirements:
