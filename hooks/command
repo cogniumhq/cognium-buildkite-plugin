@@ -19,10 +19,10 @@ if ! node -e '
   exit 1
 fi
 
-PLUGIN_NAME="Cognium SAST"
+PLUGIN_NAME="cognium"
 
 PATH_TO_SCAN="${BUILDKITE_PLUGIN_COGNIUM_PATH:-.}"
-PACKAGE_VERSION="${BUILDKITE_PLUGIN_COGNIUM_PACKAGE_VERSION:-4.9.16}"
+PACKAGE_VERSION="${BUILDKITE_PLUGIN_COGNIUM_PACKAGE_VERSION:-5.0.0}"
 FORMAT="${BUILDKITE_PLUGIN_COGNIUM_FORMAT:-text}"
 OUTPUT="${BUILDKITE_PLUGIN_COGNIUM_OUTPUT:-}"
 SEVERITY="${BUILDKITE_PLUGIN_COGNIUM_SEVERITY:-}"
@@ -31,7 +31,7 @@ FAIL_ON_FINDINGS="${BUILDKITE_PLUGIN_COGNIUM_FAIL_ON_FINDINGS:-false}"
 
 echo "--- :shield: ${PLUGIN_NAME}"
 
-echo "Installing cognium-dev@${PACKAGE_VERSION}..."
+echo "Installing cognium@${PACKAGE_VERSION}..."
 
 INSTALL_DIR="$(mktemp -d)"
 trap 'rm -rf "$INSTALL_DIR"' EXIT
@@ -39,11 +39,11 @@ trap 'rm -rf "$INSTALL_DIR"' EXIT
 npm install \
   --prefix "$INSTALL_DIR" \
   --no-save \
-  "cognium-dev@${PACKAGE_VERSION}"
+  "cognium@${PACKAGE_VERSION}"
 
-COGNIUM_BIN="${INSTALL_DIR}/node_modules/.bin/cognium-dev"
+COGNIUM_BIN="${INSTALL_DIR}/node_modules/.bin/cognium"
 
-echo "--- :mag: Running Cognium SAST scan"
+echo "--- :mag: Running cognium scan"
 
 ARGS=(
   "scan"
@@ -90,22 +90,22 @@ SCAN_EXIT_CODE=0
 
 "$COGNIUM_BIN" "${ARGS[@]}" || SCAN_EXIT_CODE=$?
 
-echo "--- :mag: Cognium SAST scan exited with code ${SCAN_EXIT_CODE}"
+echo "--- :mag: cognium scan exited with code ${SCAN_EXIT_CODE}"
 
 if [[ "$SCAN_EXIT_CODE" -eq 0 ]]; then
-  echo "--- :white_check_mark: Cognium SAST scan completed"
+  echo "--- :white_check_mark: cognium scan completed"
   exit 0
 fi
 
 if [[ "$SCAN_EXIT_CODE" -eq 1 ]]; then
   if [[ "$FAIL_ON_FINDINGS" == "true" ]]; then
-    echo "--- :x: Cognium SAST findings detected; failing because fail-on-findings is true"
+    echo "--- :x: cognium findings detected; failing because fail-on-findings is true"
     exit 1
   fi
 
-  echo "--- :warning: Cognium SAST findings detected; continuing because fail-on-findings is false"
+  echo "--- :warning: cognium findings detected; continuing because fail-on-findings is false"
   exit 0
 fi
 
-echo "--- :x: Cognium SAST scanner failed with exit code ${SCAN_EXIT_CODE}"
+echo "--- :x: cognium scan failed with exit code ${SCAN_EXIT_CODE} (2 = usage or config error, 3 = analysis incomplete)"
 exit "$SCAN_EXIT_CODE"

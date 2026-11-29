@@ -1,5 +1,5 @@
-name: Cognium SAST
-description: "Buildkite plugin for the cognium-dev checking engine: runs cognium-dev scan (static analysis, SARIF output)"
+name: cognium
+description: "Buildkite plugin for cognium, the open-source checking engine behind Cognium Autonomous Loop: runs cognium scan (static analysis, SARIF output)"
 author: https://github.com/cogniumhq
 
 requirements:
@@ -15,7 +15,7 @@ configuration:
     package-version:
       type: string
       pattern: '^[0-9]+\.[0-9]+\.[0-9]+([\-+][0-9A-Za-z.-]+)?$'
-      default: "4.9.16"
+      default: "5.0.0"
 
     format:
       type: string

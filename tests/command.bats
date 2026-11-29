@@ -48,9 +48,9 @@ EOF
   # npm install \
   #   --prefix "$INSTALL_DIR" \
   #   --no-save \
-  #   "cognium-dev@${PACKAGE_VERSION}"
+  #   "cognium@${PACKAGE_VERSION}"
   #
-  # The fake npm records its arguments and creates a fake cognium-dev binary.
+  # The fake npm records its arguments and creates a fake cognium binary.
   cat > "$TEST_BIN/npm" <<'EOF'
 #!/bin/bash
 
@@ -85,7 +85,7 @@ printf '%s' "$PREFIX" > "$BATS_TEST_TMPDIR/install-dir"
 
 mkdir -p "$PREFIX/node_modules/.bin"
 
-cat > "$PREFIX/node_modules/.bin/cognium-dev" <<'COGNIUM'
+cat > "$PREFIX/node_modules/.bin/cognium" <<'COGNIUM'
 #!/bin/bash
 
 set -euo pipefail
@@ -112,7 +112,7 @@ case "${FAKE_COGNIUM_RESULT:-success}" in
 esac
 COGNIUM
 
-chmod +x "$PREFIX/node_modules/.bin/cognium-dev"
+chmod +x "$PREFIX/node_modules/.bin/cognium"
 EOF
 
   chmod +x "$TEST_BIN/npm"
@@ -124,8 +124,8 @@ EOF
   [ -f "$PWD/hooks/command" ]
 }
 
-@test "plugin command hook uses cognium-dev" {
-  run grep "cognium-dev" "$PWD/hooks/command"
+@test "plugin command hook installs cognium" {
+  run grep "\"cognium@" "$PWD/hooks/command"
   [ "$status" -eq 0 ]
 }
 
@@ -224,7 +224,7 @@ EOF
 }
 
 @test "plugin passes package-version to npm" {
-  export BUILDKITE_PLUGIN_COGNIUM_PACKAGE_VERSION="4.9.15"
+  export BUILDKITE_PLUGIN_COGNIUM_PACKAGE_VERSION="5.0.1"
 
   run bash "$PWD/hooks/command"
 
@@ -233,7 +233,17 @@ EOF
   run cat "$BATS_TEST_TMPDIR/npm-args"
 
   [ "$status" -eq 0 ]
-  [ "$output" = $'install\n--prefix\n'$(cat "$BATS_TEST_TMPDIR/install-dir")$'\n--no-save\ncognium-dev@4.9.15' ]
+  [ "$output" = $'install\n--prefix\n'$(cat "$BATS_TEST_TMPDIR/install-dir")$'\n--no-save\ncognium@5.0.1' ]
+}
+
+@test "plugin installs cognium 5.0.0 by default" {
+  run bash "$PWD/hooks/command"
+
+  [ "$status" -eq 0 ]
+
+  run tail -n 1 "$BATS_TEST_TMPDIR/npm-args"
+
+  [ "$output" = "cognium@5.0.0" ]
 }
 
 @test "plugin propagates npm installation failure" {
